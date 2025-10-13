@@ -4,6 +4,7 @@ import { formatCurrency } from '../utils/money.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import { deliveryOptions, getDeliveryOption } from '../../data/deliveryOptions.js';
 import { renderPaymentSummary } from './paymentSummary.js';
+import { renderCheckoutHeader } from './checkoutHeader.js';
 
 export function renderOrderSummary() {
 
@@ -103,16 +104,14 @@ export function renderOrderSummary() {
     link.addEventListener('click', () => {
       const { productId } = link.dataset;
       removeFromCart(productId);
-      const conatiner = document.querySelector(`.js-cart-item-container-${productId}`);
-      conatiner.remove();
-      updateCartQuantity();
+      renderOrderSummary();
       renderPaymentSummary();
     });
   });
 
   function updateCartQuantity() {
     let cartQuantity = calculateCartQuantity();
-    document.querySelector('.js-return-to-home-link').innerHTML = `${cartQuantity} items`;
+    renderCheckoutHeader();
   }
 
   document.querySelectorAll('.js-update-link').forEach((link) => {
@@ -137,6 +136,7 @@ export function renderOrderSummary() {
       document.querySelector(`.js-quantity-label-${productId}`).innerHTML = updatedQuantity;
 
       updateCartQuantity();
+      renderPaymentSummary();
     })
   });
 
