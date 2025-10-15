@@ -1,3 +1,5 @@
+import { getDeliveryOption } from './deliveryOptions.js';
+
 export let cart;
 
 loadFromStorage();
@@ -74,12 +76,23 @@ export function updateQuantity(productId, newQuantity) {
 }
 
 export function updateDeliveryOption(productId, deliveryOptionId) {
+  let deliveryOption;
   let matchingItem;
+
+  deliveryOption = getDeliveryOption(deliveryOptionId);
+  if (deliveryOption.id !== deliveryOptionId) {
+    return;
+  }
+
   cart.forEach((cartItem) => {
     if (productId === cartItem.productId) {
       matchingItem = cartItem;
     }
   });
+
+  if (!matchingItem) {
+    return;
+  }
 
   matchingItem.deliveryOptionId = deliveryOptionId;
   saveToStorage();
