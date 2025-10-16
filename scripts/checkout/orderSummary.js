@@ -1,4 +1,4 @@
-import { cart, removeFromCart, calculateCartQuantity, updateQuantity, updateDeliveryOption } from '../../data/cart.js';
+import { cart } from '../../data/cart-class.js';
 import { products, getProduct } from '../../data/products.js';
 import { formatCurrency } from '../utils/money.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
@@ -11,7 +11,7 @@ export function renderOrderSummary() {
   updateCartQuantity();
 
   let cartSummaryHTML = '';
-  cart.forEach((cartItem) => {
+  cart.cartItems.forEach((cartItem) => {
     const productId = cartItem.productId;
 
     const matchingProduct = getProduct(productId);
@@ -106,14 +106,14 @@ export function renderOrderSummary() {
   document.querySelectorAll('.js-delete-link').forEach((link) => {
     link.addEventListener('click', () => {
       const { productId } = link.dataset;
-      removeFromCart(productId);
+      cart.removeFromCart(productId);
       renderOrderSummary();
       renderPaymentSummary();
     });
   });
 
   function updateCartQuantity() {
-    let cartQuantity = calculateCartQuantity();
+    let cartQuantity = cart.calculateCartQuantity();
     renderCheckoutHeader();
   }
 
@@ -134,7 +134,7 @@ export function renderOrderSummary() {
       container.classList.remove('is-editing-quantity');
 
       const updatedQuantity = Number(document.querySelector(`.js-quantity-input-${productId}`).value);
-      updateQuantity(productId, updatedQuantity);
+      cart.updateQuantity(productId, updatedQuantity);
 
       document.querySelector(`.js-quantity-label-${productId}`).innerHTML = updatedQuantity;
 
@@ -146,7 +146,7 @@ export function renderOrderSummary() {
   document.querySelectorAll('.js-delivery-option').forEach((element) => {
     element.addEventListener('click', () => {
       const { productId, deliveryOptionId } = element.dataset;
-      updateDeliveryOption(productId, deliveryOptionId);
+      cart.updateDeliveryOption(productId, deliveryOptionId);
       renderOrderSummary();
       renderPaymentSummary();
     });
