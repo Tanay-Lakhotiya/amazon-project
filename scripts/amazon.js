@@ -73,7 +73,7 @@ function renderProductsGrid() {
     button.addEventListener('click', () => {
       const productId = button.dataset.productId;
 
-      cart.addToCart(productId);
+      cart.addToCart(productId, 'home-page-buy');
 
       updateCartQuantity();
 

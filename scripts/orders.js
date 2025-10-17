@@ -2,9 +2,11 @@ import { orders } from '../data/order.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import { formatCurrency } from './utils/money.js';
 import { getProduct, loadProductsFetch } from '../data/products.js';
+import { cart } from '../data/cart-class.js';
 
 async function renderOrderSummaryPage() {
   await loadProductsFetch();
+  updateCartQuantity();
 
   let orderSummaryHTML = '';
 
@@ -31,15 +33,15 @@ async function renderOrderSummaryPage() {
           </div>
         </div>
 
-        <div class="order-details-grid">${getOrderDetails(order.products)}</div>
+        <div class="order-details-grid">${getOrderDetails(order)}</div>
       </div>
     `;
   });
 
-  function getOrderDetails(products) {
+  function getOrderDetails(order) {
     let productDetailsHTML = '';
 
-    products.forEach((product) => {
+    order.products.forEach((product) => {
       const matchingProduct = getProduct(product.productId);
       productDetailsHTML += `
         <div class="product-image-container">
@@ -56,14 +58,14 @@ async function renderOrderSummaryPage() {
           <div class="product-quantity">
             Quantity: ${product.quantity}
           </div>
-          <button class="buy-again-button button-primary">
+          <button class="buy-again-button button-primary js-buy-again" data-product-id="${product.productId}">
             <img class="buy-again-icon" src="images/icons/buy-again.png">
             <span class="buy-again-message">Buy it again</span>
           </button>
         </div>
 
         <div class="product-actions">
-          <a href="tracking.html?orderId=123&productId=456">
+          <a href="tracking.html?orderId=${order.id}&productId=${product.productId}">
             <button class="track-package-button button-secondary">
               Track package
             </button>
@@ -76,6 +78,28 @@ async function renderOrderSummaryPage() {
   }
 
   document.querySelector('.js-orders-grid').innerHTML = orderSummaryHTML;
+
+  document.querySelectorAll('.js-buy-again').forEach((button) => {
+    button.addEventListener('click', () => {
+      const {productId} = button.dataset;
+      cart.addToCart(productId, 'order-page-buy');
+
+      button.innerHTML = 'Added';
+
+      setTimeout(() => {
+        button.innerHTML = `
+          <img class="buy-again-icon" src="images/icons/buy-again.png">
+          <span class="buy-again-message">Buy it again</span>
+        `;  
+      }, 2000);
+
+      updateCartQuantity();
+    })
+  });
+}
+
+function updateCartQuantity() {
+  document.querySelector('.js-cart-quantity').innerHTML = cart.calculateCartQuantity();
 }
 
 renderOrderSummaryPage();

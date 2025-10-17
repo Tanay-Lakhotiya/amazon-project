@@ -24,16 +24,21 @@ class Cart {
     ];  
   }
 
-  addToCart(productId) {
+  addToCart(productId, source) {
     let matchingItem;
+    let quantity;
     this.cartItems.forEach((cartItem) => {
       if (productId === cartItem.productId) {
         matchingItem = cartItem;
       }
     });
 
-    const quantity = Number(document.querySelector(`.js-quantity-selector-${productId}`).value);
-
+    if (source === 'home-page-buy') {
+      quantity = Number(document.querySelector(`.js-quantity-selector-${productId}`).value);
+    } else {
+      quantity = 1;
+    }
+    
     if (matchingItem) {
       matchingItem.quantity += quantity;
     } else {
